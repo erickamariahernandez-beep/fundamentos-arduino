@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamentos de Arduino - Complejo Educativo Católico María Auxiliadora</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        arduino: {
+                            teal: '#00979C',
+                            darkTeal: '#008184',
+                            orange: '#E65C00',
+                            yellow: '#E5A93C',
+                            dark: '#0e1726',
+                            card: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #f1f5f9;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00979C;
+            border-radius: 4px;
+        }
+
+        /* Animated Glows */
+        .glow-teal {
+            box-shadow: 0 0 20px rgba(0, 151, 156, 0.35);
+        }
+        .glow-led-red {
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.9);
+        }
+        .glow-led-yellow {
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.9);
+        }
+        .glow-led-green {
+            box-shadow: 0 0 25px rgba(34, 197, 94, 0.9);
+        }
+
+        /* Slide Transitions */
+        .slide-enter {
+            animation: fadeInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Print and Screenshot styling */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-arduino-teal selection:text-white">
+
+    <!-- Top Header Navigation Bar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 px-4 py-3 no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Institution Branding -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-arduino-teal to-cyan-400 flex items-center justify-center text-slate-900 font-bold text-xl shadow-lg">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <div>
+                    <h1 class="text-xs font-bold text-arduino-teal uppercase tracking-widest">Complejo Educativo Católico María Auxiliadora</h1>
+                    <p class="text-sm font-semibold text-slate-200">Ciencias de la Computación | <span class="text-cyan-400">Fundamentos de Arduino</span></p>
+                </div>
+            </div>
+
+            <!-- Slide Quick Controls & Progress Bar -->
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex flex-col items-end">
+                    <span class="text-xs text-slate-400">Progreso</span>
+                    <span id="progress-percentage" class="text-xs font-bold text-arduino-teal">0%</span>
+                </div>
+                
+                <div class="w-32 md:w-48 bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                    <div id="progress-bar-inner" class="bg-gradient-to-r from-arduino-teal to-cyan-400 h-full transition-all duration-300 w-0"></div>
+                </div>
+
+                <!-- Sound Effects Toggle -->
+                <button onclick="toggleSound()" id="sound-btn" title="Efectos de sonido" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition border border-slate-700">
+                    <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+        
+        <!-- Interactive Slide Container -->
+        <div id="slide-viewport" class="relative min-h-[580px] bg-slate-900/80 border border-slate-800 rounded-2xl p-5 md:p-8 shadow-2xl backdrop-blur">
+            <!-- Dynamic Slide Content Inserted Here by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Navigation Footer Controls -->
+    <footer class="bg-slate-900/90 border-t border-slate-800 py-4 px-6 no-print">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <div class="flex items-center space-x-2 text-xs text-slate-400">
+                <span>Diapositiva <strong id="slide-num" class="text-white">1</strong> de <strong id="total-slides" class="text-white">12</strong></span>
+                <span class="mx-2">•</span>
+                <span id="slide-title-indicator" class="text-arduino-teal font-medium truncate max-w-[200px] sm:max-w-xs">Datos del Estudiante</span>
+            </div>
+
+            <!-- Slide Navigation Buttons -->
+            <div class="flex items-center space-x-3">
+                <button id="prev-btn" onclick="prevSlide()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-medium text-sm transition flex items-center gap-2 border border-slate-700">
+                    <i class="fa-solid fa-arrow-left"></i> Anterior
+                </button>
+                <button id="next-btn" onclick="nextSlide()" class="px-6 py-2 bg-gradient-to-r from-arduino-teal to-cyan-600 hover:from-arduino-darkTeal hover:to-cyan-700 text-white font-semibold rounded-xl text-sm transition shadow-lg shadow-arduino-teal/20 flex items-center gap-2">
+                    Siguiente <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        // Web Audio API Sound Generator
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08);
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                }
+            } catch (e) {
+                console.log("Audio play suppressed");
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+            }
+        }
+    </script>
+
+    <script>
+        // Student Header Data State
+        const studentData = {
+            nombre: '',
+            fecha: new Date().toISOString().split('T')[0],
+            grado: '',
+            seccion: ''
+        };
+
+        // Student Form Answers
+        const studentAnswers = {
+            act1_a: '',
+            act1_b: '',
+            act2: { 1: '', 2: '', 3: '', 4: '' },
+            act3: { 1: '', 2: '', 3: '', 4: '' },
+            act4: { 1: '', 2: '', 3: '', 4: '' },
+            act5_a: '',
+            act5_b: '',
+            act5_c: '',
+            act6: { 1: '', 2: '', 3: '', 4: '' },
+            act7: { b1: '', b2: '', b3: '' },
+            act8_a: '',
+            act8_b: '',
+            act9_a: '',
+            act9_b: '',
+            act9_c: '',
+            act10_steps: ['', '', '', '', '', ''],
+            act10_code: ''
+        };
+
+        let currentSlide = 0;
+
+        // Automated Evaluation Score Calculator
+        function calculateScore() {
+            let totalScore = 0;
+            const details = [];
+
+            // Act 1: 10 points (5 pts each if length > 10 chars)
+            let act1Score = 0;
+            if (studentAnswers.act1_a.trim().length > 8) act1Score += 5;
+            if (studentAnswers.act1_b.trim().length > 8) act1Score += 5;
+            totalScore += act1Score;
+            details.push({ name: 'Actividad 1 (Concepto)', score: act1Score, max: 10 });
+
+            // Act 2: 10 points (2.5 pts each correct)
+            const act2Keys = { 1: 'C', 2: 'D', 3: 'A', 4: 'B' };
+            let act2Score = 0;
+            Object.keys(act2Keys).forEach(k => {
+                if (studentAnswers.act2[k] === act2Keys[k]) act2Score += 2.5;
+            });
+            totalScore += act2Score;
+            details.push({ name: 'Actividad 2 (Partes Placa)', score: act2Score, max: 10 });
+
+            // Act 3: 10 points (2.5 pts each correct)
+            const act3Keys = { 1: 'D', 2: 'B', 3: 'A', 4: 'C' };
+            let act3Score = 0;
+            Object.keys(act3Keys).forEach(k => {
+                if (studentAnswers.act3[k] === act3Keys[k]) act3Score += 2.5;
+            });
+            totalScore += act3Score;
+            details.push({ name: 'Actividad 3 (Componentes)', score: act3Score, max: 10 });
+
+            // Act 4: 10 points (2.5 pts each correct)
+            const act4Keys = { 1: 'F', 2: 'V', 3: 'V', 4: 'F' };
+            let act4Score = 0;
+            Object.keys(act4Keys).forEach(k => {
+                if (studentAnswers.act4[k] === act4Keys[k]) act4Score += 2.5;
+            });
+            totalScore += act4Score;
+            details.push({ name: 'Actividad 4 (Estructura Sketch)', score: act4Score, max: 10 });
+
+            // Act 5: 10 points (3.33 pts each if length > 8 chars)
+            let act5Score = 0;
+            if (studentAnswers.act5_a.trim().length > 6) act5Score += 3.33;
+            if (studentAnswers.act5_b.trim().length > 6) act5Score += 3.33;
+            if (studentAnswers.act5_c.trim().length > 6) act5Score += 3.34;
+            totalScore += act5Score;
+            details.push({ name: 'Actividad 5 (Código Blink)', score: Math.round(act5Score), max: 10 });
+
+            // Act 6: 10 points (2.5 pts each correct)
+            const act6Keys = { 1: 'C', 2: 'A', 3: 'D', 4: 'B' };
+            let act6Score = 0;
+            Object.keys(act6Keys).forEach(k => {
+                if (studentAnswers.act6[k] === act6Keys[k]) act6Score += 2.5;
+            });
+            totalScore += act6Score;
+            details.push({ name: 'Actividad 6 (Funciones)', score: act6Score, max: 10 });
+
+            // Act 7: 10 points (3.33 pts each correct blank)
+            let act7Score = 0;
+            if (studentAnswers.act7.b1.trim() === '8') act7Score += 3.33;
+            if (studentAnswers.act7.b2.trim().toUpperCase() === 'HIGH') act7Score += 3.33;
+            if (studentAnswers.act7.b3.trim() === '500') act7Score += 3.34;
+            totalScore += act7Score;
+            details.push({ name: 'Actividad 7 (Completar Código)', score: Math.round(act7Score), max: 10 });
+
+            // Act 8: 10 points (5 pts each written)
+            let act8Score = 0;
+            if (studentAnswers.act8_a.trim().length > 6) act8Score += 5;
+            if (studentAnswers.act8_b.trim().length > 4) act8Score += 5;
+            totalScore += act8Score;
+            details.push({ name: 'Actividad 8 (Resistencia)', score: act8Score, max: 10 });
+
+            // Act 9: 10 points (3.33 pts each written)
+            let act9Score = 0;
+            if (studentAnswers.act9_a.trim().length > 6) act9Score += 3.33;
+            if (studentAnswers.act9_b.trim().length > 6) act9Score += 3.33;
+            if (studentAnswers.act9_c.trim().length > 4) act9Score += 3.34;
+            totalScore += act9Score;
+            details.push({ name: 'Actividad 9 (Diagrama)', score: Math.round(act9Score), max: 10 });
+
+            // Act 10: 10 points (5 pts for steps, 5 pts for code)
+            let act10Score = 0;
+            const filledSteps = studentAnswers.act10_steps.filter(s => s.trim().length > 3).length;
+            if (filledSteps >= 3) act10Score += 5;
+            if (studentAnswers.act10_code.trim().length > 10) act10Score += 5;
+            totalScore += act10Score;
+            details.push({ name: 'Actividad 10 (Reto Semáforo)', score: act10Score, max: 10 });
+
+            const finalGrade = (totalScore / 10).toFixed(1);
+
+            return {
+                rawScore: Math.round(totalScore),
+                finalGrade: finalGrade,
+                details: details
+            };
+        }
+
+        const slides = [
+            // Slide 0: Student Data
+            {
+                id: 'cover',
+                title: 'Identificación del Estudiante',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="text-center space-y-2 border-b border-slate-800 pb-4">
+                            <span class="px-3 py-1 bg-arduino-teal/10 border border-arduino-teal/30 text-arduino-teal rounded-full text-xs font-bold uppercase tracking-wider">
+                                Guía Interactiva de Aprendizaje
+                            </span>
+                            <h2 class="text-2xl md:text-3xl font-extrabold text-white">COMPLEJO EDUCATIVO CATÓLICO MARÍA AUXILIADORA</h2>
+                            <p class="text-base font-bold text-arduino-teal uppercase">CIENCIAS DE LA COMPUTACIÓN</p>
+                            <p class="text-lg font-semibold text-cyan-400">FUNDAMENTOS DE ARDUINO</p>
+                        </div>
+
+                        <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700/80 space-y-4 max-w-2xl mx-auto shadow-inner">
+                            <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-id-card text-arduino-teal"></i> Registro Obligatorio del Estudiante
+                            </h3>
+                            <p class="text-xs text-amber-400 font-medium">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Completa tus datos correctamente. Estos aparecerán en tu comprobante final con nota para la captura de pantalla.
+                            </p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre Completo del Estudiante: <span class="text-rose-400">*</span></label>
+                                    <input type="text" value="${studentData.nombre}" oninput="studentData.nombre = this.value" placeholder="Escribe tu nombre y apellidos completos..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-arduino-teal transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Grado: <span class="text-rose-400">*</span></label>
+                                    <input type="text" value="${studentData.grado}" oninput="studentData.grado = this.value" placeholder="Ej. 1° Bachillerato" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-arduino-teal transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Sección: <span class="text-rose-400">*</span></label>
+                                    <input type="text" value="${studentData.seccion}" oninput="studentData.seccion = this.value" placeholder="Ej. Sección 'A'" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-arduino-teal transition">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Fecha de la Clase:</label>
+                                    <input type="date" value="${studentData.fecha}" onchange="studentData.fecha = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-arduino-teal transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center pt-2">
+                            <p class="text-xs text-slate-400 italic">Haz clic en "Siguiente" para avanzar secuencialmente en las actividades.</p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 1: Logro & Instrucciones
+            {
+                id: 'objective',
+                title: 'Objetivo e Instrucciones',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="bg-gradient-to-r from-teal-950/60 to-slate-900 border-l-4 border-arduino-teal p-6 rounded-r-xl shadow-lg">
+                            <div class="flex items-start gap-4">
+                                <div class="p-3 bg-arduino-teal/20 text-arduino-teal rounded-xl text-2xl">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-white mb-2">🎯 Logro que vas a alcanzar</h3>
+                                    <p class="text-slate-300 leading-relaxed text-sm md:text-base">
+                                        Comprender los conceptos básicos de Arduino (placa, componentes, estructura de un sketch y funciones principales) y aplicar ese conocimiento analizando e interpretando circuitos y código de ejemplo.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800/50 p-6 rounded-xl border border-slate-700/70 space-y-4">
+                            <h3 class="text-md font-bold text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-info"></i> Instrucciones Generales
+                            </h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Esta guía combina ejercicios <strong>TEÓRICOS (📘)</strong> y ejercicios <strong>PRÁCTICOS de análisis de circuitos y código (🔧)</strong>, señalados en el título de cada actividad.
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2">
+                                <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700/50 flex items-center gap-3">
+                                    <span class="text-2xl">📘</span>
+                                    <span><strong>Teóricos:</strong> Preguntas conceptuales y relaciones de términos.</span>
+                                </div>
+                                <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700/50 flex items-center gap-3">
+                                    <span class="text-2xl">🔧</span>
+                                    <span><strong>Prácticos:</strong> Análisis de lógica de programación y simulación visual.</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-emerald-400 font-medium pt-1">
+                                <i class="fa-solid fa-check"></i> No necesitas una placa Arduino física: todos los ejercicios se resuelven leyendo, analizando e interactuando en esta plataforma.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 2: Actividad 1
+            {
+                id: 'act1',
+                title: 'Actividad 1 — ¿Qué es Arduino?',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <span>Actividad 1 — 📘 ¿Qué es Arduino?</span>
+                            </h2>
+                            <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                <i class="fa-regular fa-clock mr-1"></i> 8 min
+                            </span>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-slate-800/90 to-slate-900 p-5 rounded-xl border border-arduino-teal/30 shadow-md">
+                            <h3 class="text-sm font-bold text-arduino-teal uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <i class="fa-regular fa-lightbulb"></i> 💡 Idea clave
+                            </h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Arduino es una plataforma de electrónica basada en una placa con un microcontrolador (un pequeño "cerebro" programable) que puede leer sensores (como un botón o un sensor de luz) y controlar componentes (como un LED o un motor). Se programa con un lenguaje muy parecido a C++, usando un programa llamado Arduino IDE. Es ideal para aprender electrónica y programación al mismo tiempo, porque conecta el código con el mundo físico.
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    a) Con tus propias palabras, ¿qué es Arduino?
+                                </label>
+                                <textarea oninput="studentAnswers.act1_a = this.value" placeholder="Escribe tu respuesta aquí..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-24 transition">${studentAnswers.act1_a}</textarea>
+                            </div>
+
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    b) ¿Qué diferencia hay entre lo que hace un programa normal en una computadora y lo que hace un programa en Arduino?
+                                </label>
+                                <textarea oninput="studentAnswers.act1_b = this.value" placeholder="Escribe tu respuesta aquí..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-24 transition">${studentAnswers.act1_b}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 3: Actividad 2
+            {
+                id: 'act2',
+                title: 'Actividad 2 — Partes de la placa Arduino Uno',
+                render: () => {
+                    const options = [
+                        { val: 'A', text: 'A. Se usa para conectar la placa a la computadora, tanto para cargar el código como para alimentarla de energía.' },
+                        { val: 'B', text: 'B. Reinicia el programa que está corriendo en la placa, volviéndolo a ejecutar desde el principio.' },
+                        { val: 'C', text: 'C. Envían o reciben señales de solo dos estados posibles: encendido (HIGH) o apagado (LOW), como un interruptor.' },
+                        { val: 'D', text: 'D. Leen señales que varían en un rango de valores (no solo encendido/apagado), como la intensidad de luz de un sensor.' }
+                    ];
+
+                    const items = [
+                        { id: 1, label: '1. Pines digitales' },
+                        { id: 2, label: '2. Pines analógicos' },
+                        { id: 3, label: '3. Puerto USB' },
+                        { id: 4, label: '4. Botón de reset' }
+                    ];
+
+                    return `
+                        <div class="slide-enter space-y-6">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span>Actividad 2 — 📘 Partes de la placa Arduino Uno</span>
+                                </h2>
+                                <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                    <i class="fa-regular fa-clock mr-1"></i> 10 min
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-slate-300">
+                                Relaciona cada parte de la placa Arduino Uno con su función, seleccionando la letra correspondiente.
+                            </p>
+
+                            <!-- Options Bank -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                                ${options.map(opt => `
+                                    <div class="p-2.5 bg-slate-800/80 rounded-lg border border-slate-700 text-slate-300">
+                                        <strong class="text-arduino-teal">${opt.text.substring(0,2)}</strong> ${opt.text.substring(3)}
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Interactive Matching Table -->
+                            <div class="space-y-3">
+                                ${items.map(item => `
+                                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/80 gap-3">
+                                        <span class="text-sm font-semibold text-white">${item.label}</span>
+                                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                                            <select onchange="studentAnswers.act2[${item.id}] = this.value; playSound('click');" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-bold focus:outline-none focus:border-arduino-teal">
+                                                <option value="">-- Selecciona Letra --</option>
+                                                <option value="A" ${studentAnswers.act2[item.id] === 'A' ? 'selected' : ''}>A</option>
+                                                <option value="B" ${studentAnswers.act2[item.id] === 'B' ? 'selected' : ''}>B</option>
+                                                <option value="C" ${studentAnswers.act2[item.id] === 'C' ? 'selected' : ''}>C</option>
+                                                <option value="D" ${studentAnswers.act2[item.id] === 'D' ? 'selected' : ''}>D</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            // Slide 4: Actividad 3
+            {
+                id: 'act3',
+                title: 'Actividad 3 — Componentes básicos de un circuito',
+                render: () => {
+                    const options = [
+                        { val: 'A', text: 'A. Tablero con agujeros conectados internamente que permite armar circuitos sin soldar los componentes.' },
+                        { val: 'B', text: 'B. Limita la cantidad de corriente que pasa por el circuito, protegiendo a otros componentes de dañarse.' },
+                        { val: 'C', text: 'C. Se usan para conectar entre sí los distintos puntos de un circuito (la placa, la protoboard y los componentes).' },
+                        { val: 'D', text: 'D. Componente que emite luz cuando la corriente eléctrica pasa a través de él en la dirección correcta.' }
+                    ];
+
+                    const items = [
+                        { id: 1, label: '1. LED' },
+                        { id: 2, label: '2. Resistencia' },
+                        { id: 3, label: '3. Protoboard' },
+                        { id: 4, label: '4. Cables jumper' }
+                    ];
+
+                    return `
+                        <div class="slide-enter space-y-6">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span>Actividad 3 — 🔧 Componentes básicos de un circuito</span>
+                                </h2>
+                                <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                    <i class="fa-regular fa-clock mr-1"></i> 10 min
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-slate-300">
+                                Relaciona cada componente electrónico con su función dentro de un circuito con Arduino.
+                            </p>
+
+                            <!-- Options Bank -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                                ${options.map(opt => `
+                                    <div class="p-2.5 bg-slate-800/80 rounded-lg border border-slate-700 text-slate-300">
+                                        <strong class="text-arduino-teal">${opt.text.substring(0,2)}</strong> ${opt.text.substring(3)}
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Interactive Table -->
+                            <div class="space-y-3">
+                                ${items.map(item => `
+                                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/80 gap-3">
+                                        <span class="text-sm font-semibold text-white flex items-center gap-2">
+                                            <i class="fa-solid fa-microchip text-slate-500"></i> ${item.label}
+                                        </span>
+                                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                                            <select onchange="studentAnswers.act3[${item.id}] = this.value; playSound('click');" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-bold focus:outline-none focus:border-arduino-teal">
+                                                <option value="">-- Selecciona Letra --</option>
+                                                <option value="A" ${studentAnswers.act3[item.id] === 'A' ? 'selected' : ''}>A</option>
+                                                <option value="B" ${studentAnswers.act3[item.id] === 'B' ? 'selected' : ''}>B</option>
+                                                <option value="C" ${studentAnswers.act3[item.id] === 'C' ? 'selected' : ''}>C</option>
+                                                <option value="D" ${studentAnswers.act3[item.id] === 'D' ? 'selected' : ''}>D</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            // Slide 5: Actividad 4
+            {
+                id: 'act4',
+                title: 'Actividad 4 — La estructura de un sketch: setup() y loop()',
+                render: () => {
+                    const statements = [
+                        { id: 1, text: 'setup() se ejecuta muchas veces mientras la placa esté encendida.' },
+                        { id: 2, text: 'loop() se repite indefinidamente hasta que se apague o reinicie la placa.' },
+                        { id: 3, text: 'Configurar un pin con pinMode() normalmente se hace dentro de setup().' },
+                        { id: 4, text: 'Un sketch de Arduino puede funcionar sin la función loop().' }
+                    ];
+
+                    return `
+                        <div class="slide-enter space-y-6">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span>Actividad 4 — 📘 La estructura de un sketch: setup() y loop()</span>
+                                </h2>
+                                <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                    <i class="fa-regular fa-clock mr-1"></i> 10 min
+                                </span>
+                            </div>
+
+                            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 space-y-3">
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Todo programa de Arduino (llamado <strong>"sketch"</strong>) tiene dos funciones obligatorias:
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
+                                    <div class="bg-slate-900 p-3 rounded-lg border border-cyan-500/30">
+                                        <code class="text-cyan-400 font-bold text-sm block mb-1">void setup()</code>
+                                        <span class="text-slate-300">Se ejecuta <strong>UNA SOLA VEZ</strong>, al inicio, cuando la placa se enciende o reinicia. Configura los pines.</span>
+                                    </div>
+                                    <div class="bg-slate-900 p-3 rounded-lg border border-teal-500/30">
+                                        <code class="text-teal-400 font-bold text-sm block mb-1">void loop()</code>
+                                        <span class="text-slate-300">Se ejecuta <strong>UNA Y OTRA VEZ</strong>, en un ciclo infinito, mientras la placa esté encendida.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-sm font-semibold text-slate-200">
+                                Selecciona V (Verdadero) o F (Falso) frente a cada enunciado:
+                            </p>
+
+                            <div class="space-y-3">
+                                ${statements.map(s => `
+                                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3.5 bg-slate-800/40 rounded-xl border border-slate-700/70 gap-3">
+                                        <span class="text-sm text-slate-200 flex-grow">${s.text}</span>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="studentAnswers.act4[${s.id}] = 'V'; playSound('click'); renderSlide();" class="px-4 py-1.5 text-xs font-bold rounded-lg border transition ${studentAnswers.act4[s.id] === 'V' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">V</button>
+                                            <button onclick="studentAnswers.act4[${s.id}] = 'F'; playSound('click'); renderSlide();" class="px-4 py-1.5 text-xs font-bold rounded-lg border transition ${studentAnswers.act4[s.id] === 'F' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">F</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            // Slide 6: Actividad 5
+            {
+                id: 'act5',
+                title: 'Actividad 5 — Lee el código "Blink" (parpadeo de un LED)',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <span>Actividad 5 — 🔧 Lee el código "Blink" (parpadeo de un LED)</span>
+                            </h2>
+                            <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                <i class="fa-regular fa-clock mr-1"></i> 12 min
+                            </span>
+                        </div>
+
+                        <p class="text-sm text-slate-300">
+                            Este es el programa más clásico de Arduino: hace parpadear un LED conectado al pin 13. Léelo con atención y responde las preguntas:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                            <!-- Code Display -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 code-font text-xs md:text-sm text-slate-200 shadow-inner">
+                                <div class="text-slate-500 mb-2">// Código del sketch Blink</div>
+                                <span class="text-purple-400">void</span> <span class="text-blue-400">setup</span>() {<br>
+                                &nbsp;&nbsp;<span class="text-yellow-400">pinMode</span>(<span class="text-emerald-400">13</span>, <span class="text-orange-400">OUTPUT</span>);<br>
+                                }<br><br>
+                                <span class="text-purple-400">void</span> <span class="text-blue-400">loop</span>() {<br>
+                                &nbsp;&nbsp;<span class="text-yellow-400">digitalWrite</span>(<span class="text-emerald-400">13</span>, <span class="text-orange-400">HIGH</span>);<br>
+                                &nbsp;&nbsp;<span class="text-yellow-400">delay</span>(<span class="text-emerald-400">1000</span>);<br>
+                                &nbsp;&nbsp;<span class="text-yellow-400">digitalWrite</span>(<span class="text-emerald-400">13</span>, <span class="text-orange-400">LOW</span>);<br>
+                                &nbsp;&nbsp;<span class="text-yellow-400">delay</span>(<span class="text-emerald-400">1000</span>);<br>
+                                }
+                            </div>
+
+                            <!-- Live Simulation Widget -->
+                            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 flex flex-col items-center justify-center text-center space-y-4">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Simulador Visual del Pin 13</span>
+                                
+                                <div id="sim-led-13" class="w-16 h-16 rounded-full bg-slate-900 border-4 border-slate-700 flex items-center justify-center transition-all duration-300">
+                                    <i class="fa-solid fa-lightbulb text-2xl text-slate-600" id="sim-led-icon"></i>
+                                </div>
+
+                                <div class="text-xs text-slate-400" id="sim-status">
+                                    Estado del LED: <span class="font-bold text-slate-300">Apagado</span>
+                                </div>
+
+                                <button onclick="toggleSimBlink()" id="sim-btn" class="px-4 py-2 bg-arduino-teal text-white rounded-lg text-xs font-bold shadow hover:bg-arduino-darkTeal transition">
+                                    <i class="fa-solid fa-play mr-1"></i> Probar Simulación
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Questions -->
+                        <div class="space-y-4">
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    a) ¿Qué hace la línea <code class="text-amber-400">pinMode(13, OUTPUT);</code> y por qué está dentro de setup()?
+                                </label>
+                                <textarea oninput="studentAnswers.act5_a = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act5_a}</textarea>
+                            </div>
+
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    b) ¿Qué hace <code class="text-amber-400">digitalWrite(13, HIGH);</code> ?
+                                </label>
+                                <textarea oninput="studentAnswers.act5_b = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act5_b}</textarea>
+                            </div>
+
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    c) ¿Cuánto tiempo permanece encendido el LED antes de apagarse? ¿Cómo lo sabes?
+                                </label>
+                                <textarea oninput="studentAnswers.act5_c = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act5_c}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 7: Actividad 6
+            {
+                id: 'act6',
+                title: 'Actividad 6 — Funciones básicas de Arduino',
+                render: () => {
+                    const options = [
+                        { val: 'A', text: 'A. Envía un valor de encendido (HIGH) o apagado (LOW) a un pin configurado como salida (OUTPUT).' },
+                        { val: 'B', text: 'B. Pausa la ejecución del programa durante la cantidad de milisegundos indicada.' },
+                        { val: 'C', text: 'C. Configura un pin para que funcione como entrada (INPUT) o como salida (OUTPUT).' },
+                        { val: 'D', text: 'D. Lee el estado actual (HIGH o LOW) de un pin configurado como entrada, por ejemplo para saber si un botón está presionado.' }
+                    ];
+
+                    const items = [
+                        { id: 1, label: '1. pinMode(pin, modo)' },
+                        { id: 2, label: '2. digitalWrite(pin, valor)' },
+                        { id: 3, label: '3. digitalRead(pin)' },
+                        { id: 4, label: '4. delay(milisegundos)' }
+                    ];
+
+                    return `
+                        <div class="slide-enter space-y-6">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span>Actividad 6 — 📘 Funciones básicas de Arduino</span>
+                                </h2>
+                                <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                    <i class="fa-regular fa-clock mr-1"></i> 10 min
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-slate-300">
+                                Relaciona cada función de programación con su descripción correspondiente.
+                            </p>
+
+                            <!-- Options Bank -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                                ${options.map(opt => `
+                                    <div class="p-2.5 bg-slate-800/80 rounded-lg border border-slate-700 text-slate-300">
+                                        <strong class="text-arduino-teal">${opt.text.substring(0,2)}</strong> ${opt.text.substring(3)}
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Interactive Table -->
+                            <div class="space-y-3">
+                                ${items.map(item => `
+                                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/80 gap-3">
+                                        <code class="text-sm font-semibold text-amber-400 code-font">${item.label}</code>
+                                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                                            <select onchange="studentAnswers.act6[${item.id}] = this.value; playSound('click');" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-bold focus:outline-none focus:border-arduino-teal">
+                                                <option value="">-- Selecciona Letra --</option>
+                                                <option value="A" ${studentAnswers.act6[item.id] === 'A' ? 'selected' : ''}>A</option>
+                                                <option value="B" ${studentAnswers.act6[item.id] === 'B' ? 'selected' : ''}>B</option>
+                                                <option value="C" ${studentAnswers.act6[item.id] === 'C' ? 'selected' : ''}>C</option>
+                                                <option value="D" ${studentAnswers.act6[item.id] === 'D' ? 'selected' : ''}>D</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            // Slide 8: Actividad 7
+            {
+                id: 'act7',
+                title: 'Actividad 7 — Completa el código de un LED intermitente',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <span>Actividad 7 — 🔧 Completa el código de un LED intermitente</span>
+                            </h2>
+                            <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                <i class="fa-regular fa-clock mr-1"></i> 12 min
+                            </span>
+                        </div>
+
+                        <p class="text-sm text-slate-300">
+                            Completa los espacios en blanco para que este código haga parpadear un LED conectado al <strong>pin 8</strong>, encendido y apagado cada medio segundo (<strong>500 milisegundos</strong>).
+                        </p>
+
+                        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 code-font text-sm leading-relaxed text-slate-200">
+                            <span class="text-purple-400">void</span> <span class="text-blue-400">setup</span>() {<br>
+                            &nbsp;&nbsp;<span class="text-yellow-400">pinMode</span>(
+                            <input type="text" value="${studentAnswers.act7.b1}" oninput="studentAnswers.act7.b1 = this.value" placeholder="____" class="w-20 bg-slate-900 border border-amber-500/50 rounded text-center px-2 py-1 text-amber-300 focus:outline-none focus:border-amber-400 font-bold">
+                            , <span class="text-orange-400">OUTPUT</span>);<br>
+                            }<br><br>
+                            <span class="text-purple-400">void</span> <span class="text-blue-400">loop</span>() {<br>
+                            &nbsp;&nbsp;<span class="text-yellow-400">digitalWrite</span>(<span class="text-emerald-400">8</span>, 
+                            <input type="text" value="${studentAnswers.act7.b2}" oninput="studentAnswers.act7.b2 = this.value" placeholder="____" class="w-24 bg-slate-900 border border-amber-500/50 rounded text-center px-2 py-1 text-amber-300 focus:outline-none focus:border-amber-400 font-bold">
+                            );<br>
+                            &nbsp;&nbsp;<span class="text-yellow-400">delay</span>(
+                            <input type="text" value="${studentAnswers.act7.b3}" oninput="studentAnswers.act7.b3 = this.value" placeholder="____" class="w-20 bg-slate-900 border border-amber-500/50 rounded text-center px-2 py-1 text-amber-300 focus:outline-none focus:border-amber-400 font-bold">
+                            );<br>
+                            &nbsp;&nbsp;<span class="text-yellow-400">digitalWrite</span>(<span class="text-emerald-400">8</span>, <span class="text-orange-400">LOW</span>);<br>
+                            &nbsp;&nbsp;<span class="text-yellow-400">delay</span>(<span class="text-emerald-400">500</span>);<br>
+                            }
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 9: Actividad 8
+            {
+                id: 'act8',
+                title: 'Actividad 8 — ¿Por qué un LED necesita una resistencia?',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <span>Actividad 8 — 📘 ¿Por qué un LED necesita una resistencia?</span>
+                            </h2>
+                            <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                <i class="fa-regular fa-clock mr-1"></i> 10 min
+                            </span>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-amber-950/40 to-slate-900 p-5 rounded-xl border border-amber-500/30">
+                            <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-bolt"></i> Concepto Clave y Ley de Ohm
+                            </h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Un LED es un componente delicado: si recibe demasiada corriente eléctrica, se puede dañar o "quemar" de inmediato. La resistencia se coloca en serie con el LED para limitar la cantidad de corriente que pasa por el circuito, protegiéndolo. Esta relación entre voltaje, corriente y resistencia se describe con la <strong>Ley de Ohm</strong>:
+                            </p>
+                            <div class="mt-3 text-center p-3 bg-slate-900/80 rounded-lg border border-slate-700 font-bold text-amber-300 text-base">
+                                Voltaje = Corriente × Resistencia &nbsp;&nbsp;(V = I × R)
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    a) ¿Qué le podría pasar a un LED si se conecta directamente a la placa, sin ninguna resistencia?
+                                </label>
+                                <textarea oninput="studentAnswers.act8_a = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act8_a}</textarea>
+                            </div>
+
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    b) Según la Ley de Ohm, si aumentas el valor de la resistencia (manteniendo el voltaje igual), ¿la corriente que pasa por el circuito aumenta o disminuye?
+                                </label>
+                                <textarea oninput="studentAnswers.act8_b = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act8_b}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 10: Actividad 9
+            {
+                id: 'act9',
+                title: 'Actividad 9 — Interpreta un diagrama de conexión',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <span>Actividad 9 — 🔧 Interpreta un diagrama de conexión</span>
+                            </h2>
+                            <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                <i class="fa-regular fa-clock mr-1"></i> 12 min
+                            </span>
+                        </div>
+
+                        <p class="text-sm text-slate-300">
+                            Observa la siguiente descripción de conexión de un circuito LED + resistencia con Arduino y responde las preguntas.
+                        </p>
+
+                        <!-- Diagram Connection Table -->
+                        <div class="overflow-x-auto bg-slate-900 rounded-xl border border-slate-800">
+                            <table class="w-full text-left text-xs md:text-sm">
+                                <thead class="bg-slate-800 text-arduino-teal uppercase text-xs">
+                                    <tr>
+                                        <th class="p-3 w-20 text-center">Paso</th>
+                                        <th class="p-3">Descripción de Conexión</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 text-slate-300">
+                                    <tr>
+                                        <td class="p-3 font-bold text-center text-white bg-slate-800/30">1</td>
+                                        <td class="p-3">La pata larga (ánodo, +) del LED se conecta a una fila de la protoboard.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-center text-white bg-slate-800/30">2</td>
+                                        <td class="p-3">Un extremo de la resistencia se conecta a esa misma fila; el otro extremo se conecta al <strong>pin digital 8</strong> de Arduino con un cable jumper.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-center text-white bg-slate-800/30">3</td>
+                                        <td class="p-3">La pata corta (cátodo, −) del LED se conecta, con otro cable jumper, al pin <strong>GND (tierra)</strong> de Arduino.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Questions -->
+                        <div class="space-y-4">
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    a) ¿Por qué crees que es importante no invertir las patas del LED (larga y corta) al conectarlo?
+                                </label>
+                                <textarea oninput="studentAnswers.act9_a = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act9_a}</textarea>
+                            </div>
+
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    b) ¿Qué pasaría si en el paso 2 no se colocara la resistencia entre el pin 8 y el LED?
+                                </label>
+                                <textarea oninput="studentAnswers.act9_b = this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act9_b}</textarea>
+                            </div>
+
+                            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                                <label class="block text-sm font-semibold text-slate-200 mb-2">
+                                    c) ¿Con qué instrucción de código (de las funciones vistas en esta guía) encenderías este LED conectado al pin 8?
+                                </label>
+                                <textarea oninput="studentAnswers.act9_c = this.value" placeholder="Ej. digitalWrite(8, HIGH);" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-arduino-teal h-20 transition">${studentAnswers.act9_c}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 11: Actividad 10 Reto Integrador
+            {
+                id: 'act10',
+                title: 'Actividad 10 — Reto Integrador: Semáforo Escolar',
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <span>Actividad 10 — 🔧 Reto integrador — Diseña un semáforo escolar</span>
+                            </h2>
+                            <span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs font-semibold border border-slate-700">
+                                <i class="fa-regular fa-clock mr-1"></i> 15 min
+                            </span>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-arduino-teal/20 to-slate-900 p-5 rounded-xl border border-arduino-teal/40 flex items-start gap-3">
+                            <div class="text-2xl text-arduino-teal"><i class="fa-solid fa-rocket"></i></div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white mb-1">🚀 Reto final</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Vas a planificar (en papel o en esta interfaz) un proyecto de Semáforo Escolar para la feria de logros. Diseña tu plan de conexión y la secuencia lógica del programa.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- Left: Plan of steps -->
+                            <div class="space-y-3">
+                                <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Tu plan para elaborar el circuito:</h4>
+                                ${[1,2,3,4,5,6].map(idx => `
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-slate-800 text-arduino-teal border border-slate-700 flex items-center justify-center font-bold text-xs shrink-0">${idx}</span>
+                                        <input type="text" value="${studentAnswers.act10_steps[idx-1]}" oninput="studentAnswers.act10_steps[${idx-1}] = this.value" placeholder="Paso ${idx}..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-arduino-teal">
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Right: Code Sequence Pseudocode -->
+                            <div class="space-y-3 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Plan de secuencia (pseudocódigo o código):</h4>
+                                    <textarea oninput="studentAnswers.act10_code = this.value" placeholder="Escribe aquí la secuencia de encendido y tiempos para Rojo, Amarillo y Verde..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs code-font text-slate-200 focus:outline-none focus:border-arduino-teal h-48 transition">${studentAnswers.act10_code}</textarea>
+                                </div>
+
+                                <!-- Interactive Traffic Light Widget -->
+                                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex items-center justify-around">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-6 h-16 bg-slate-950 rounded-full border border-slate-800 flex flex-col items-center justify-around py-1">
+                                            <div id="tl-red" class="w-3.5 h-3.5 rounded-full bg-slate-800 transition"></div>
+                                            <div id="tl-yellow" class="w-3.5 h-3.5 rounded-full bg-slate-800 transition"></div>
+                                            <div id="tl-green" class="w-3.5 h-3.5 rounded-full bg-slate-800 transition"></div>
+                                        </div>
+                                        <span class="text-xs text-slate-400">Prueba de Secuencia Visual</span>
+                                    </div>
+                                    <button onclick="runTrafficLightSim()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition">
+                                        <i class="fa-solid fa-play mr-1"></i> Simular Semáforo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 12: FINAL EVALUATION SCREENSHOT CARD
+            {
+                id: 'evaluation',
+                title: 'Evaluación Numérica Final',
+                render: () => {
+                    const result = calculateScore();
+                    const nombre = studentData.nombre.trim() || 'Estudiante No Registrado';
+                    const grado = studentData.grado.trim() || 'N/A';
+                    const seccion = studentData.seccion.trim() || 'N/A';
+                    const fecha = studentData.fecha || new Date().toISOString().split('T')[0];
+
+                    let gradeColor = 'text-emerald-400 border-emerald-500 bg-emerald-950/40';
+                    let badgeText = '¡Excelente Trabajo!';
+                    let badgeIcon = 'fa-trophy text-amber-400';
+
+                    if (result.finalGrade < 6.0) {
+                        gradeColor = 'text-rose-400 border-rose-500 bg-rose-950/40';
+                        badgeText = 'Revisar Conceptos';
+                        badgeIcon = 'fa-circle-exclamation text-rose-400';
+                    } else if (result.finalGrade < 8.0) {
+                        gradeColor = 'text-amber-400 border-amber-500 bg-amber-950/40';
+                        badgeText = 'Buen Trabajo';
+                        badgeIcon = 'fa-medal text-amber-400';
+                    }
+
+                    return `
+                        <div class="slide-enter space-y-6">
+                            
+                            <!-- Header Banner for Screenshot -->
+                            <div class="text-center bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-4 rounded-2xl border border-slate-700 shadow-xl">
+                                <p class="text-xs font-extrabold text-arduino-teal uppercase tracking-widest">COMPLEJO EDUCATIVO CATÓLICO MARÍA AUXILIADORA</p>
+                                <p class="text-xs font-semibold text-slate-400">CIENCIAS DE LA COMPUTACIÓN | EVALUACIÓN DE ARDUINO</p>
+                                <h2 class="text-2xl font-black text-white mt-1">COMPROBANTE DE EVALUACIÓN FINAL</h2>
+                            </div>
+
+                            <!-- Student Info & Final Grade Card -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                
+                                <!-- Student Identification Card -->
+                                <div class="md:col-span-2 bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-4">
+                                    <div class="flex items-center gap-3 border-b border-slate-700 pb-3">
+                                        <div class="w-12 h-12 rounded-xl bg-arduino-teal/20 text-arduino-teal flex items-center justify-center text-2xl font-bold">
+                                            <i class="fa-solid fa-user-graduate"></i>
+                                        </div>
+                                        <div>
+                                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ficha del Estudiante</span>
+                                            <h3 class="text-lg font-extrabold text-white leading-tight">${nombre}</h3>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-3 gap-3 text-center">
+                                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-700">
+                                            <span class="block text-[10px] text-slate-400 uppercase font-bold">Grado</span>
+                                            <span class="text-sm font-bold text-cyan-400">${grado}</span>
+                                        </div>
+                                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-700">
+                                            <span class="block text-[10px] text-slate-400 uppercase font-bold">Sección</span>
+                                            <span class="text-sm font-bold text-cyan-400">${seccion}</span>
+                                        </div>
+                                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-700">
+                                            <span class="block text-[10px] text-slate-400 uppercase font-bold">Fecha</span>
+                                            <span class="text-xs font-bold text-slate-300 mt-0.5 block">${fecha}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+                                        <span><i class="fa-solid fa-check-double text-emerald-400 mr-1"></i> Estado: Guía Completada</span>
+                                        <span><i class="fa-solid fa-shield-halved text-arduino-teal mr-1"></i> Evaluación Auténtica</span>
+                                    </div>
+                                </div>
+
+                                <!-- Big Grade Badge -->
+                                <div class="bg-slate-900/90 p-5 rounded-2xl border ${gradeColor} flex flex-col items-center justify-center text-center space-y-2 shadow-2xl">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-slate-400">NOTA FINAL</span>
+                                    
+                                    <div class="text-5xl font-black ${gradeColor.split(' ')[0]}">
+                                        ${result.finalGrade}
+                                    </div>
+
+                                    <div class="text-xs font-semibold text-slate-300 flex items-center gap-1.5 pt-1">
+                                        <i class="fa-solid ${badgeIcon}"></i>
+                                        <span>${badgeText}</span>
+                                    </div>
+
+                                    <span class="text-[11px] text-slate-400 font-mono">Puntaje: ${result.rawScore} / 100 pts</span>
+                                </div>
+
+                            </div>
+
+                            <!-- Activity Breakdown Matrix -->
+                            <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-3">
+                                <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-list-check text-arduino-teal"></i> Desglose Numérico por Actividad
+                                </h3>
+
+                                <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
+                                    ${result.details.map((d, i) => `
+                                        <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/80 flex flex-col justify-between">
+                                            <span class="text-[10px] text-slate-400 truncate">Act ${i+1}</span>
+                                            <div class="flex items-baseline justify-between mt-1">
+                                                <span class="font-bold text-slate-200">${d.score}</span>
+                                                <span class="text-[10px] text-slate-500">/ ${d.max} pts</span>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Screenshot Notice -->
+                            <div class="bg-slate-800/60 border border-slate-700 p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 text-xs text-slate-300">
+                                    <i class="fa-solid fa-camera text-2xl text-amber-400"></i>
+                                    <div>
+                                        <strong>📸 Instrucción para el estudiante:</strong>
+                                        <p class="text-slate-400">Toma una captura de pantalla de esta ventana completa para entregar tu nota.</p>
+                                    </div>
+                                </div>
+
+                                <div class="px-4 py-2 bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 font-bold rounded-xl text-xs flex items-center gap-2 shrink-0">
+                                    <i class="fa-solid fa-circle-check"></i> Guía Interactiva Finalizada
+                                </div>
+                            </div>
+
+                        </div>
+                    `;
+                }
+            }
+        ];
+
+        function renderSlide() {
+            const viewport = document.getElementById('slide-viewport');
+            const slide = slides[currentSlide];
+
+            viewport.innerHTML = slide.render();
+
+            // Update footer & header indicators
+            document.getElementById('slide-num').innerText = currentSlide + 1;
+            document.getElementById('total-slides').innerText = slides.length;
+            document.getElementById('slide-title-indicator').innerText = slide.title;
+
+            // Buttons state
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            const nextBtn = document.getElementById('next-btn');
+            if (currentSlide === slides.length - 1) {
+                nextBtn.disabled = true;
+                nextBtn.className = "px-6 py-2 bg-slate-800 text-slate-400 font-semibold rounded-xl text-sm border border-slate-700 flex items-center gap-2 cursor-default";
+                nextBtn.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i> Guía Interactiva Finalizada';
+            } else {
+                nextBtn.disabled = false;
+                nextBtn.className = "px-6 py-2 bg-gradient-to-r from-arduino-teal to-cyan-600 hover:from-arduino-darkTeal hover:to-cyan-700 text-white font-semibold rounded-xl text-sm transition shadow-lg shadow-arduino-teal/20 flex items-center gap-2";
+                nextBtn.innerHTML = 'Siguiente <i class="fa-solid fa-arrow-right ml-1"></i>';
+            }
+
+            // Progress percentage calculation
+            const pct = Math.round(((currentSlide + 1) / slides.length) * 100);
+            document.getElementById('progress-percentage').innerText = pct + '%';
+            document.getElementById('progress-bar-inner').style.width = pct + '%';
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                playSound('click');
+                renderSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                playSound('click');
+                renderSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Blink Simulator Logic for Actividad 5
+        let blinkInterval = null;
+        let isBlinking = false;
+
+        function toggleSimBlink() {
+            const led = document.getElementById('sim-led-13');
+            const icon = document.getElementById('sim-led-icon');
+            const status = document.getElementById('sim-status');
+            const btn = document.getElementById('sim-btn');
+
+            if (!isBlinking) {
+                isBlinking = true;
+                btn.innerHTML = '<i class="fa-solid fa-stop mr-1"></i> Detener Simulación';
+                btn.classList.replace('bg-arduino-teal', 'bg-rose-600');
+
+                let state = false;
+                blinkInterval = setInterval(() => {
+                    state = !state;
+                    if (state) {
+                        led.className = 'w-16 h-16 rounded-full bg-amber-500 border-4 border-amber-300 flex items-center justify-center glow-led-yellow transition-all duration-200';
+                        icon.className = 'fa-solid fa-lightbulb text-2xl text-white';
+                        status.innerHTML = 'Estado del LED: <span class="font-bold text-amber-400">HIGH (Encendido)</span>';
+                        playSound('click');
+                    } else {
+                        led.className = 'w-16 h-16 rounded-full bg-slate-900 border-4 border-slate-700 flex items-center justify-center transition-all duration-200';
+                        icon.className = 'fa-solid fa-lightbulb text-2xl text-slate-600';
+                        status.innerHTML = 'Estado del LED: <span class="font-bold text-slate-400">LOW (Apagado)</span>';
+                    }
+                }, 1000);
+            } else {
+                isBlinking = false;
+                clearInterval(blinkInterval);
+                btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i> Probar Simulación';
+                btn.classList.replace('bg-rose-600', 'bg-arduino-teal');
+                led.className = 'w-16 h-16 rounded-full bg-slate-900 border-4 border-slate-700 flex items-center justify-center transition-all duration-200';
+                icon.className = 'fa-solid fa-lightbulb text-2xl text-slate-600';
+                status.innerHTML = 'Estado del LED: <span class="font-bold text-slate-300">Apagado</span>';
+            }
+        }
+
+        // Traffic Light Simulator Logic for Actividad 10
+        function runTrafficLightSim() {
+            const red = document.getElementById('tl-red');
+            const yellow = document.getElementById('tl-yellow');
+            const green = document.getElementById('tl-green');
+
+            // Reset
+            red.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 transition';
+            yellow.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 transition';
+            green.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 transition';
+
+            // Sequence: Red (1.5s) -> Green (1.5s) -> Yellow (1s) -> Off
+            red.className = 'w-3.5 h-3.5 rounded-full bg-red-500 glow-led-red transition';
+            playSound('click');
+
+            setTimeout(() => {
+                red.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 transition';
+                green.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 glow-led-green transition';
+                playSound('click');
+
+                setTimeout(() => {
+                    green.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 transition';
+                    yellow.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 glow-led-yellow transition';
+                    playSound('click');
+
+                    setTimeout(() => {
+                        yellow.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 transition';
+                    }, 1000);
+                }, 1500);
+            }, 1500);
+        }
+
+        window.onload = function() {
+            renderSlide();
+        };
+    </script>
+</body>
+</html>
